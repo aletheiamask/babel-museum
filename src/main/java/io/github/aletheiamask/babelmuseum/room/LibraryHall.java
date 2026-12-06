@@ -34,6 +34,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.BookMeta;
@@ -471,30 +472,64 @@ public final class LibraryHall {
     // Address cards
 
     /** A written book that carries a book number; right-clicking it opens the full address. */
-    private void giveCard(Player p, BigInteger book) {
-        // A card carries ~57 KB; chat buttons can be clicked again and again, so never hand out copies or spill them.
+    /**
+     * Why this player cannot take a card for this book right now, or null if they can. A card carries the whole book
+     * number (about 93 KB), so a player holds at most a few, never two of the same, and only inside the museum.
+     */
+    private String cardRefusal(Player p, BigInteger book) {
         if (!p.getWorld().equals(world) && !p.getWorld().equals(exhibits.world())) {
-            return;
+            return "ใบที่อยู่ใช้ได้ในพิพิธภัณฑ์บาเบลเท่านั้น";
         }
         int cards = 0;
         for (ItemStack held : p.getInventory().getContents()) {
             BigInteger has = cardBook(held);
             if (book.equals(has)) {
-                p.sendMessage(Ui.say(WHO, "คุณมีใบที่อยู่ของเล่มนี้อยู่แล้วในกระเป๋า"));
-                return;
+                return "มีใบที่อยู่ของเล่มนี้อยู่แล้วในกระเป๋า";
             }
             if (has != null) {
                 cards++;
             }
         }
         if (cards >= MAX_CARDS) {
-            p.sendMessage(Ui.say(WHO, "ถือใบที่อยู่ได้ครั้งละ " + MAX_CARDS + " ใบ ส่งต่อหรือทิ้งสักใบก่อนรับใบใหม่"));
-            return;
+            return "ถือใบที่อยู่ได้ครั้งละ " + MAX_CARDS + " ใบ ส่งต่อให้เพื่อนสักใบก่อน";
         }
         if (p.getInventory().firstEmpty() < 0) {
-            p.sendMessage(Ui.say(WHO, "กระเป๋าเต็ม เคลียร์ที่ว่างสักช่องก่อนรับใบที่อยู่"));
+            return "กระเป๋าเต็ม ต้องมีที่ว่างสักช่อง";
+        }
+        return null;
+    }
+
+    private void giveCard(Player p, BigInteger book) {
+        String refusal = cardRefusal(p, book);
+        if (refusal != null) {
+            p.sendMessage(Ui.say(WHO, refusal));
             return;
         }
+        p.getInventory().addItem(newCard(book));
+        p.sendMessage(Ui.say(WHO, "ใส่ใบที่อยู่ไว้ในกระเป๋าคุณแล้ว ส่งให้เพื่อนได้โดยถือใบไว้แล้วคลิกขวาที่เพื่อน "
+                + "เพื่อนถือแล้วคลิกขวาก็จะไปที่เล่มเดียวกัน เลขห้องในใบยาว " + Fmt.grouped(Library.roomLetters())
+                + " ตัวอักษร หนาพอ ๆ กับหนังสือหนึ่งเล่ม"));
+    }
+
+    /** Moves the card in the giver's hand to a friend, if the friend can take it. Cards are never dropped. */
+    public void handCard(Player from, Player to, EquipmentSlot hand) {
+        ItemStack held = from.getInventory().getItem(hand);
+        BigInteger book = cardBook(held);
+        if (book == null) {
+            return;
+        }
+        String refusal = cardRefusal(to, book);
+        if (refusal != null) {
+            from.sendMessage(Ui.say(WHO, "ส่งให้ " + to.getName() + " ไม่ได้: " + refusal));
+            return;
+        }
+        from.getInventory().setItem(hand, null);
+        to.getInventory().addItem(newCard(book));
+        from.sendMessage(Ui.say(WHO, "ส่งใบที่อยู่ให้ " + to.getName() + " แล้ว"));
+        to.sendMessage(Ui.say(WHO, from.getName() + " ส่งใบที่อยู่ให้คุณ ถือไว้แล้วคลิกขวาเพื่อไปที่เล่มนั้น"));
+    }
+
+    private ItemStack newCard(BigInteger book) {
         Library.Address a = Library.address(book);
         ItemStack card = new ItemStack(Material.WRITTEN_BOOK);
         card.editMeta(BookMeta.class, meta -> {
@@ -506,9 +541,11 @@ public final class LibraryHall {
                     Component.text(place(a), NamedTextColor.GRAY)));
             meta.getPersistentDataContainer().set(cardKey, PersistentDataType.BYTE_ARRAY, book.toByteArray());
         });
-        p.getInventory().addItem(card);
-        p.sendMessage(Ui.say(WHO, "ใส่ใบที่อยู่ไว้ในกระเป๋าคุณแล้ว ส่งให้เพื่อนได้ เพื่อนถือแล้วคลิกขวาก็จะไปที่เล่มเดียวกัน "
-                + "เลขห้องในใบยาว " + Fmt.grouped(Library.roomLetters()) + " ตัวอักษร หนาพอ ๆ กับหนังสือหนึ่งเล่ม"));
+        return card;
+    }
+
+    public boolean isCard(ItemStack item) {
+        return cardBook(item) != null;
     }
 
     /** Takes every address card back, so the big cards never leave the museum worlds. */

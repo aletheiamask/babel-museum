@@ -393,25 +393,44 @@ public final class BabelMuseumPlugin extends JavaPlugin implements Listener {
 
     @EventHandler
     public void onDrop(PlayerDropItemEvent e) {
-        if (notebook.isItem(e.getItemDrop().getItemStack())) {
+        ItemStack dropped = e.getItemDrop().getItemStack();
+        if (notebook.isItem(dropped)) {
             e.setCancelled(true);
+        } else if (library.isCard(dropped)) {
+            // A card holds about 93 KB; cards on the ground would pile up in the world save.
+            e.setCancelled(true);
+            e.getPlayer().sendActionBar(Component.text("ใบที่อยู่ทิ้งไม่ได้ ถือไว้แล้วคลิกขวาที่เพื่อนเพื่อส่งต่อ",
+                    NamedTextColor.YELLOW));
         }
     }
 
-    /** True when a click could carry the notebook out of the player's own inventory. */
-    private boolean movesNotebookOut(InventoryClickEvent e) {
+    /** The notebook and address cards stay in the player's own inventory, out of chests, frames and bundles. */
+    private boolean kept(ItemStack item) {
+        return notebook.isItem(item) || library.isCard(item);
+    }
+
+    private static boolean isBundle(ItemStack item) {
+        return item != null && item.getType().name().endsWith("BUNDLE");
+    }
+
+    /** True when a click could carry the notebook or a card out of the player's own inventory, or into a bundle. */
+    private boolean movesKeptItemOut(InventoryClickEvent e) {
+        ItemStack current = e.getCurrentItem();
+        ItemStack cursor = e.getCursor();
+        if ((kept(cursor) && isBundle(current)) || (kept(current) && isBundle(cursor))) {
+            return true;
+        }
         if (e.getView().getTopInventory().getType() == InventoryType.CRAFTING) {
             return false;
         }
-        if (notebook.isItem(e.getCurrentItem()) || notebook.isItem(e.getCursor())) {
+        if (kept(current) || kept(cursor)) {
             return true;
         }
         if (e.getHotbarButton() >= 0) {
-            ItemStack swapped = e.getWhoClicked().getInventory().getItem(e.getHotbarButton());
-            return notebook.isItem(swapped);
+            return kept(e.getWhoClicked().getInventory().getItem(e.getHotbarButton()));
         }
         return e.getClick() == org.bukkit.event.inventory.ClickType.SWAP_OFFHAND
-                && notebook.isItem(e.getWhoClicked().getInventory().getItemInOffHand());
+                && kept(e.getWhoClicked().getInventory().getItemInOffHand());
     }
 
     @EventHandler
@@ -562,9 +581,16 @@ public final class BabelMuseumPlugin extends JavaPlugin implements Listener {
 
     @EventHandler
     public void onTalk(PlayerInteractEntityEvent e) {
-        if (e.getRightClicked() instanceof ItemFrame
-                && notebook.isItem(e.getPlayer().getInventory().getItem(e.getHand()))) {
+        ItemStack inHand = e.getPlayer().getInventory().getItem(e.getHand());
+        if (e.getRightClicked() instanceof ItemFrame && kept(inHand)) {
             e.setCancelled(true);
+            return;
+        }
+        if (e.getRightClicked() instanceof Player friend && library.isCard(inHand)) {
+            e.setCancelled(true);
+            if (inMuseum(e.getPlayer())) {
+                library.handCard(e.getPlayer(), friend, e.getHand());
+            }
             return;
         }
         String id = exhibits.idOf(e.getRightClicked());
@@ -606,7 +632,7 @@ public final class BabelMuseumPlugin extends JavaPlugin implements Listener {
 
     @EventHandler
     public void onMenuClick(InventoryClickEvent e) {
-        if (movesNotebookOut(e)) {
+        if (movesKeptItemOut(e)) {
             e.setCancelled(true);
             return;
         }
@@ -620,7 +646,7 @@ public final class BabelMuseumPlugin extends JavaPlugin implements Listener {
 
     @EventHandler
     public void onMenuDrag(InventoryDragEvent e) {
-        boolean notebookOut = notebook.isItem(e.getOldCursor())
+        boolean notebookOut = kept(e.getOldCursor())
                 && e.getView().getTopInventory().getType() != InventoryType.CRAFTING;
         if (notebookOut || e.getView().getTopInventory().getHolder(false) instanceof LibraryHall.ShelfMenu) {
             e.setCancelled(true);
