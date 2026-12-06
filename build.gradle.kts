@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "io.github.aletheiamask"
-version = "0.2.0"
+version = "0.2.1"
 
 repositories {
     mavenCentral()
@@ -38,6 +38,8 @@ tasks.test {
 
 tasks.processResources {
     filteringCharset = "UTF-8"
+    // Without this Gradle reuses an old plugin.yml after a version bump, and the font pack URL follows that version.
+    inputs.property("version", project.version)
     filesMatching("plugin.yml") {
         expand("version" to project.version)
     }

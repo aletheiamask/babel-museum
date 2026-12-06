@@ -143,25 +143,21 @@ public final class Notebook {
     public void open(Player p) {
         Set<String> have = read(p);
         List<Component> pages = new ArrayList<>();
-        pages.add(Component.text("สมุดพก\nพิพิธภัณฑ์บาเบล", NamedTextColor.DARK_RED, TextDecoration.BOLD)
-                .append(Component.text("\n\nทุกห้องมีประโยค \"อ๋อ!\" หนึ่งประโยค เดินครบแล้วสมุดเล่มนี้จะเต็ม\n\n"
-                        + "บันทึกแล้ว " + have.size() + " จาก " + Entry.values().length + " ห้อง",
-                        NamedTextColor.BLACK)));
-        pages.add(Component.text("วิธีใช้\n\n", NamedTextColor.DARK_RED, TextDecoration.BOLD)
-                .append(Component.text("เดินเข้าห้องตามเลข 1 ถึง 5\n\n"
+        pages.add(page("สมุดพก\nพิพิธภัณฑ์บาเบล", Component.text("\n\nทุกห้องมีประโยค \"อ๋อ!\" หนึ่งประโยค "
+                + "เดินครบทุกห้องแล้ว สมุดเล่มนี้จะเต็ม\n\n"
+                + "บันทึกแล้ว " + have.size() + " จาก " + Entry.values().length + " ห้อง", NamedTextColor.BLACK)));
+        pages.add(page("วิธีใช้\n\n", Component.text("เดินเข้าห้องตามเลข 1 ถึง 5\n\n"
                         + "คลิกขวาที่คนในห้องเพื่อคุย\n\n"
                         + "ข้อความสีฟ้าในแชตคือปุ่ม กด T เปิดแชตแล้วคลิกได้\n\n"
                         + "สมุดเล่มนี้อยู่ช่องขวาสุดของแถบล่าง ทิ้งไม่ได้ ตายก็ไม่หาย", NamedTextColor.BLACK)));
-        pages.add(Component.text("คำสั่ง\n\n", NamedTextColor.DARK_RED, TextDecoration.BOLD)
-                .append(Component.text("/museum\n", NamedTextColor.DARK_BLUE))
+        pages.add(page("คำสั่ง\n\n", Component.text("/museum\n", NamedTextColor.DARK_BLUE)
                 .append(Component.text("กลับห้องโถง\n\n", NamedTextColor.BLACK))
                 .append(Component.text("/notebook\n", NamedTextColor.DARK_BLUE))
                 .append(Component.text("เปิดสมุดพก\n\n", NamedTextColor.BLACK))
                 .append(Component.text("/ค้นหา ข้อความ\n", NamedTextColor.DARK_BLUE))
                 .append(Component.text("หาข้อความในห้องสมุด (ห้อง 4)\n\n", NamedTextColor.BLACK))
-                .append(Component.text("ค้นได้แค่อักษร 32 ตัว ดูว่ามีตัวไหนบ้างที่ป้ายในห้อง 4", NamedTextColor.GRAY)));
-        pages.add(Component.text("แผนผัง\n\n", NamedTextColor.DARK_RED, TextDecoration.BOLD)
-                .append(Component.text("โถง → ห้อง 1 กระดาน 2×2\n"
+                .append(Component.text("ค้นได้แค่อักษร 32 ตัว ดูว่ามีตัวไหนบ้างที่ป้ายในห้อง 4", NamedTextColor.GRAY))));
+        pages.add(page("แผนผัง\n\n", Component.text("โถง → ห้อง 1 กระดาน 2×2\n"
                         + "→ ห้อง 2 พื้น 3×3 และรถราง\n"
                         + "→ ห้อง 3 หอภาพ (ประตูทิศใต้)\n"
                         + "→ ห้อง 4 ห้องสมุด (ทิศใต้ของหอภาพ)\n"
@@ -169,19 +165,22 @@ public final class Notebook {
                         + "หลงทางเมื่อไรก็พิมพ์ /museum", NamedTextColor.BLACK)));
         for (Entry e : Entry.values()) {
             boolean got = have.contains(e.name());
-            pages.add(Component.text(e.heading + "\n\n", NamedTextColor.DARK_RED, TextDecoration.BOLD)
-                    .append(Component.text(got ? "อ๋อ!\n" + e.aha : "ยังไม่ได้บันทึก\nเล่นกิจกรรมในห้องนี้ให้ครบก่อน",
+            pages.add(page(e.heading + "\n\n", Component.text(got ? "อ๋อ!\n" + e.aha : "ยังไม่ได้บันทึก\nเล่นกิจกรรมในห้องนี้ให้ครบก่อน",
                             got ? NamedTextColor.BLACK : NamedTextColor.GRAY)));
         }
         if (have.size() == Entry.values().length) {
-            pages.add(Component.text("ครบเล่มแล้ว\n\n", NamedTextColor.DARK_RED, TextDecoration.BOLD)
-                    .append(Component.text("ขอบคุณที่เดินชมจนจบ\n\nโค้ดและเอกสารของพิพิธภัณฑ์นี้เปิดให้ทุกคนอ่าน "
+            pages.add(page("ครบเล่มแล้ว\n\n", Component.text("ขอบคุณที่เดินชมจนจบ\n\nโค้ดและเอกสารของพิพิธภัณฑ์นี้เปิดให้ทุกคนอ่าน "
                             + "รวมถึงวิธีที่ห้องสมุดมีหนังสือทุกเล่มโดยไม่ต้องเก็บไว้สักเล่ม\n\n", NamedTextColor.BLACK))
                     .append(Component.text("[เปิด repo บน GitHub]", NamedTextColor.DARK_BLUE, TextDecoration.UNDERLINED)
                             .clickEvent(ClickEvent.openUrl(REPO))
                             .hoverEvent(HoverEvent.showText(Component.text(REPO)))));
         }
         p.openBook(Book.book(Component.text("สมุดพก"), Component.text("พิพิธภัณฑ์บาเบล"), pages));
+    }
+
+    /** A book page: bold red heading, then a body that keeps its own style (children inherit decorations). */
+    private static Component page(String heading, Component body) {
+        return Component.textOfChildren(Component.text(heading, NamedTextColor.DARK_RED, TextDecoration.BOLD), body);
     }
 
     private Set<String> read(Player p) {

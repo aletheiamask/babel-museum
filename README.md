@@ -22,17 +22,9 @@
 | 4 ห้องสมุดแห่งบาเบล | เดินในห้องหกเหลี่ยมที่มีหนังสืออักษรไทยทุกเล่ม หยิบมาอ่าน และพิมพ์ `/ค้นหา` หาข้อความของตัวเอง | การค้นหาในบาเบลก็คือการเขียนหนังสือเล่มนั้นขึ้นมาทั้งเล่ม |
 | 5 บทส่งท้าย | ประตู "เขียนเอง" กับ "ค้นหาในบาเบล" ที่พาไปห้องเดียวกัน | อินเทอร์เน็ต AI และรหัสผ่าน เมื่อมองผ่านบาเบล |
 
-| ห้อง 1: ผนังที่มีลวดลาย 2×2 ครบ 16 แบบ | ห้อง 2: พื้นห้องที่มีลวดลาย 3×3 ครบ 512 แบบ |
-|---|---|
-| ![ห้อง 1](docs/images/room1.jpg) | ![ห้อง 2](docs/images/room2.jpg) |
-| **ห้อง 4: ห้องหกเหลี่ยมในห้องสมุด** | **สมุดพก** |
-| ![ห้องสมุด](docs/images/library.jpg) | ![สมุดพก](docs/images/notebook.jpg) |
-
 ทุกห้องมี "เกมทายใจ" ที่ให้ถามได้แค่คำถามแบบใช่หรือไม่ใช่ จำนวนคำถามที่ต้องใช้คือความยาวของที่อยู่ ห้องยิ่งใหญ่ คำถามยิ่งมาก
 
 ผู้เล่นทุกคนมี **สมุดพก** ติดตัวในช่องขวาสุดของแถบล่าง ข้างในมีวิธีเล่น คำสั่ง แผนผังห้อง และประโยค "อ๋อ!" ที่ได้จากแต่ละห้อง สมุดเล่มนี้ทิ้งไม่ได้และไม่หายเมื่อตาย
-
-![ผลค้นหาในห้อง 4](docs/images/search.jpg)
 
 ### ฟอนต์ภาษาไทย
 
@@ -50,7 +42,7 @@
    java -Xmx2G -jar paper-1.21.11.jar --nogui
    ```
    เซิร์ฟเวอร์จะปิดเองและสร้างไฟล์ `eula.txt` เปิดไฟล์นั้นแล้วแก้เป็น `eula=true` (เป็นการยอมรับ [ข้อตกลงของ Minecraft](https://aka.ms/MinecraftEULA))
-3. ดาวน์โหลด `babel-museum-0.2.0.jar` จากหน้า [Releases](https://github.com/aletheiamask/babel-museum/releases) วางในโฟลเดอร์ `plugins/`
+3. ดาวน์โหลด `babel-museum-0.2.1.jar` จากหน้า [Releases](https://github.com/aletheiamask/babel-museum/releases) วางในโฟลเดอร์ `plugins/`
 4. เปิดเซิร์ฟเวอร์อีกครั้งด้วยคำสั่งเดิม รอจนขึ้นว่า `Done`
 5. เปิด Minecraft 1.21.11 ไปที่ Multiplayer → Direct Connection แล้วพิมพ์ `localhost`
 
@@ -145,8 +137,6 @@ It is a plugin for Paper servers. Players join with an unmodified Minecraft Java
 4. **The Library of Babel**: walk the hexagonal rooms, read any book, and `/search` for your own text.
 5. **Epilogue**: two doors, "write it yourself" and "search Babel", lead to the same room.
 
-![Room 1](docs/images/room1.jpg)
-
 Each room has a yes/no guessing game; the number of questions it takes is the length of the address. Every player carries a notebook with how-to pages, commands, a map and one takeaway per room. It cannot be dropped or lost on death.
 
 Plain Minecraft draws Thai vowel and tone marks as separate letters. On first entry the server offers a small resource pack with a Thai font (modified from [Kanit](https://github.com/cadsondemak/kanit), OFL); accept it for readable text. Everything still works without it.
@@ -157,7 +147,7 @@ You need Java 21 and Minecraft Java Edition **1.21.11**.
 
 1. Download Paper 1.21.11 from [papermc.io/downloads](https://papermc.io/downloads/paper) into an empty folder.
 2. Run `java -Xmx2G -jar paper-1.21.11.jar --nogui` once. It stops and writes `eula.txt`; set `eula=true` to accept the [Minecraft EULA](https://aka.ms/MinecraftEULA).
-3. Download `babel-museum-0.2.0.jar` from [Releases](https://github.com/aletheiamask/babel-museum/releases) into `plugins/`.
+3. Download `babel-museum-0.2.1.jar` from [Releases](https://github.com/aletheiamask/babel-museum/releases) into `plugins/`.
 4. Run the server again and wait for `Done`.
 5. In Minecraft 1.21.11 choose Multiplayer → Direct Connection and enter `localhost`.
 

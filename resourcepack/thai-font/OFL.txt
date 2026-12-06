@@ -1,7 +1,9 @@
 Copyright 2020 The Kanit Project Authors (https://github.com/cadsondemak/kanit)
 
-Modified for Babel Museum: the four Thai tone marks (U+0E48 to U+0E4B) point to the raised glyphs that
-the font already contains, because Minecraft draws Thai without mark positioning. Font renamed to Babel Kanit.
+Modified for Babel Museum, because Minecraft draws Thai without mark positioning: the four Thai tone
+marks (U+0E48 to U+0E4B) point to the raised glyphs that the font already contains, and the tone marks,
+upper vowels and lower vowels are flattened and moved vertically so they fit a Minecraft text line.
+Font renamed to Babel Kanit.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

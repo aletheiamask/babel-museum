@@ -369,8 +369,8 @@ public final class Room3 {
     }
 
     private static Component swatch(int c) {
-        return Component.text(Picture.digit(c) + " ", Palette.ink(c), TextDecoration.BOLD)
-                .append(Component.text(Palette.name(c), NamedTextColor.BLACK));
+        return Component.textOfChildren(Component.text(Picture.digit(c) + " ", Palette.ink(c), TextDecoration.BOLD),
+                Component.text(Palette.name(c), NamedTextColor.BLACK));
     }
 
     /**
