@@ -1,0 +1,21 @@
+name: BabelMuseum
+version: '${version}'
+main: io.github.aletheiamask.babelmuseum.BabelMuseumPlugin
+api-version: '1.21'
+description: พิพิธภัณฑ์บาเบล เล่นแล้วเข้าใจห้องสมุดแห่งบาเบลของบอร์เฆสไปทีละห้อง
+website: https://github.com/aletheiamask/babel-museum
+commands:
+  museum:
+    description: ไปที่ห้องโถงพิพิธภัณฑ์บาเบล
+    aliases: [พิพิธภัณฑ์, babel]
+  notebook:
+    description: เปิดสมุดพก
+    aliases: [สมุดพก]
+  search:
+    description: ค้นหาข้อความในห้องสมุดแห่งบาเบล (ห้อง 4)
+    usage: /<command> <ข้อความ>
+    aliases: [ค้นหา]
+permissions:
+  babelmuseum.admin:
+    description: วางและทุบบล็อกในพิพิธภัณฑ์ได้ และไม่ถูกเปลี่ยนโหมดเกม
+    default: op
